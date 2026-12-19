@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -497,19 +497,38 @@
       document.getElementById('submitBtn').disabled = !(name.length >= 1 && phone.length >= 10 && agreed);
     }
 
-    function submitForm() {
+    async function submitForm() {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = '신청 접수 중...';
+
       state.name = document.getElementById('userName').value.trim();
       state.phone = document.getElementById('userPhone').value.trim();
 
-      document.getElementById('summaryBox').innerHTML = `
-        <strong>신청 내역 요약</strong><br />
-        • 공간: ${state.space}<br />
-        • 항목: ${state.items.join(', ')}<br />
-        • 상황: ${state.status}<br />
-        • 성함/매장명: ${state.name}<br />
-        • 연락처: ${state.phone}
-      `;
-      goStep(5);
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+
+        if (!res.ok) throw new Error('저장 실패');
+
+        document.getElementById('summaryBox').innerHTML = `
+          <strong>신청 내역 요약</strong><br />
+          • 공간: ${state.space}<br />
+          • 항목: ${state.items.join(', ')}<br />
+          • 상황: ${state.status}<br />
+          • 성함/매장명: ${state.name}<br />
+          • 연락처: ${state.phone}
+        `;
+        goStep(5);
+      } catch (e) {
+        alert('일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '무료 혜택 안내 신청하기';
+      }
     }
 
     function resetAll() {
