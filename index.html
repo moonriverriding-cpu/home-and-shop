@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>홈앤샵 | 우리집·우리가게 무료 혜택 안내</title>
+  <title>홈앤샵 | 우리집·우리가게 지원금 및 혜택 안내</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -20,7 +20,7 @@
       background: #ffffff;
       width: 100%;
       max-width: 440px;
-      min-height: 580px;
+      min-height: 600px;
       border-radius: 28px;
       padding: 28px 24px 32px;
       box-shadow: 0 10px 36px rgba(0, 0, 0, 0.05);
@@ -100,9 +100,9 @@
     }
     .space-card {
       display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 22px 20px;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px 18px;
       border: 2px solid #f2f4f6;
       background: #f9fafb;
       border-radius: 20px;
@@ -115,18 +115,21 @@
       background: #e8f3ff;
     }
     .space-icon {
-      font-size: 32px;
-      line-height: 1;
+      font-size: 30px;
+      line-height: 1.1;
+      flex-shrink: 0;
     }
     .space-title {
       font-size: 18px;
       font-weight: 700;
       color: #191f28;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .space-desc {
       font-size: 13px;
+      line-height: 1.5;
       color: #6b7684;
+      word-break: keep-all;
     }
     .both-link {
       background: none;
@@ -157,14 +160,17 @@
       border: 1.5px solid #e5e8eb;
       background: #ffffff;
       color: #333d4b;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       text-align: left;
+      line-height: 1.4;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       transition: all 0.15s ease;
+      word-break: keep-all;
     }
     .option-btn:hover { background: #f9fafb; }
     .option-btn.selected {
@@ -174,6 +180,7 @@
     }
     .check-mark {
       font-size: 16px;
+      flex-shrink: 0;
       opacity: 0;
     }
     .option-btn.selected .check-mark { opacity: 1; }
@@ -284,20 +291,20 @@
     <!-- 1단계: 우리집 vs 우리가게 -->
     <section class="step active" id="step1">
       <h1>어디에 설치하실<br />예정이신가요?</h1>
-      <p class="sub">공간에 딱 맞는 최대 혜택을 찾아드릴게요.</p>
+      <p class="sub">공간에 딱 맞는 최대 지원금과 혜택을 찾아드릴게요.</p>
       <div class="space-grid">
         <button class="space-card" onclick="selectSpace('우리집')">
           <span class="space-icon">🏠</span>
           <div>
             <div class="space-title">우리집</div>
-            <div class="space-desc">인터넷 · TV · 홈 CCTV · 가족 결합</div>
+            <div class="space-desc">인터넷•TV•CCTV / 정수기•의류관리기 등 렌탈 / 폰교체 및 가족결합</div>
           </div>
         </button>
         <button class="space-card" onclick="selectSpace('우리가게')">
           <span class="space-icon">🏪</span>
           <div>
             <div class="space-title">우리가게</div>
-            <div class="space-desc">매장 인터넷 · CCTV · POS · 창업 패키지</div>
+            <div class="space-desc">인터넷•유선•포스•카드기 / 정수기•키오스크•테이블오더•간판 / CCTV•출동경비•화재보험•카드 / 가게홍보•마케팅•컨설팅&amp;자문</div>
           </div>
         </button>
       </div>
@@ -321,7 +328,7 @@
 
     <!-- 4단계: 연락처 입력 -->
     <section class="step" id="step4">
-      <h1>무료 혜택 안내를<br />받으실 연락처를 적어주세요</h1>
+      <h1>지원금 및 혜택 안내를<br />받으실 연락처를 적어주세요</h1>
       <p class="sub">담당 매니저가 가장 유리한 조건을 정리해 드릴게요.</p>
       <div class="field">
         <label for="userName">성함 (또는 매장명)</label>
@@ -361,15 +368,41 @@
     };
 
     const itemsBySpace = {
-      '우리집': ['인터넷', 'TV', '홈 CCTV', '가족 휴대폰 결합', '잘 모르겠어요, 추천해 주세요'],
-      '우리가게': ['매장 인터넷', 'CCTV', 'POS · 키오스크', '카드단말기', '창업 패키지 한 번에'],
-      '집과 가게 둘 다': ['가정용 인터넷 · TV', '매장 인터넷 · CCTV', 'POS · 카드단말기', '전체 맞춤 추천 받기']
+      '우리집': [
+        '인터넷•TV•CCTV',
+        '정수기•의류관리기 등 렌탈',
+        '폰교체 및 가족결합'
+      ],
+      '우리가게': [
+        '인터넷•유선•포스•카드기 등',
+        '정수기•키오스크•테이블오더•간판 등',
+        'CCTV•출동경비•화재보험•카드 등',
+        '가게홍보•마케팅•컨설팅&창업 자문'
+      ],
+      '집과 가게 둘 다': [
+        '가정용 인터넷•TV•CCTV 및 렌탈',
+        '폰교체 및 가족결합',
+        '매장 인터넷•유선•포스•카드기•키오스크',
+        '매장 CCTV•출동경비•화재보험•간판',
+        '가게홍보•마케팅•컨설팅&창업 자문'
+      ]
     };
 
     const statusBySpace = {
-      '우리집': ['이사 · 입주 예정이에요', '기존 통신사를 바꾸고 싶어요', '당장 설치가 필요해요'],
-      '우리가게': ['오픈(창업) 준비 중이에요', '운영 중 교체 · 추가가 필요해요', '일단 혜택·견적 비교만 해볼게요'],
-      '집과 가게 둘 다': ['창업 · 이사 준비 중이에요', '기존 서비스 교체 · 추가가 필요해요', '일단 혜택·견적 비교만 해볼게요']
+      '우리집': [
+        '이사•입주 예정이에요',
+        '기존 통신사를 바꾸고 싶어요',
+        '빠른 신규 설치가 필요해요'
+      ],
+      '우리가게': [
+        '오픈(창업) 및 이전 준비중이에요',
+        '운영 중 교체•추가 등 점검이 필요해요'
+      ],
+      '집과 가게 둘 다': [
+        '오픈(창업) 및 이사•입주 준비중이에요',
+        '운영·사용 중 교체•추가 등 점검이 필요해요',
+        '빠른 신규 설치가 필요해요'
+      ]
     };
 
     function goStep(n) {
