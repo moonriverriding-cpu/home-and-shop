@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>홈앤샵 | 통신·창업 솔루션</title>
+  <title>홈앤샵 | 우리집·우리가게 무료 혜택 안내</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
       background-color: #f2f4f6;
@@ -14,61 +14,235 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
     }
-    .card {
+    .app {
       background: #ffffff;
       width: 100%;
       max-width: 440px;
-      border-radius: 24px;
-      padding: 36px 28px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      min-height: 580px;
+      border-radius: 28px;
+      padding: 28px 24px 32px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
-    .badge {
-      display: inline-block;
-      background: #e8f3ff;
-      color: #3182f6;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 18px;
+    /* 상단 헤더 & 진행바 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+      margin-bottom: 14px;
     }
-    h1 {
-      font-size: 28px;
-      line-height: 1.38;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      margin-bottom: 12px;
-    }
-    p {
-      font-size: 16px;
-      line-height: 1.6;
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
       color: #4e5968;
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      visibility: hidden;
+    }
+    .back-btn.show { visibility: visible; }
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      color: #3182f6;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 4px;
+      background: #e5e8eb;
+      border-radius: 999px;
+      overflow: hidden;
       margin-bottom: 28px;
     }
-    .btn {
-      display: block;
-      width: 100%;
+    .progress-bar {
+      height: 100%;
+      width: 25%;
       background: #3182f6;
-      color: #ffffff;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    /* 단계 화면 */
+    .step {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeUp 0.25s ease;
+    }
+    .step.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      font-size: 24px;
+      line-height: 1.4;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .sub {
+      font-size: 15px;
+      color: #6b7684;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    /* 1단계 큰 선택 카드 */
+    .space-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .space-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 20px;
+      border: 2px solid #f2f4f6;
+      background: #f9fafb;
+      border-radius: 20px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+    .space-card:hover {
+      border-color: #3182f6;
+      background: #e8f3ff;
+    }
+    .space-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .space-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #191f28;
+      margin-bottom: 4px;
+    }
+    .space-desc {
+      font-size: 13px;
+      color: #6b7684;
+    }
+    .both-link {
+      background: none;
+      border: none;
+      color: #6b7684;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 10px;
+      margin-top: auto;
       text-align: center;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .both-link:hover { color: #3182f6; }
+
+    /* 2단계, 3단계 선택 버튼 */
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .option-btn {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1.5px solid #e5e8eb;
+      background: #ffffff;
+      color: #333d4b;
       font-size: 16px;
       font-weight: 600;
-      padding: 16px;
-      border-radius: 14px;
-      text-decoration: none;
-      transition: background 0.2s;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s ease;
     }
-    .btn:hover { background: #1b64da; }
-  </style>
-</head>
-<body>
-  <main class="card">
-    <span class="badge">홈앤샵 온라인 오픈</span>
-    <h1>복잡한 통신과 창업,<br />홈앤샵에서 한 번에</h1>
-    <p>매장 오픈에 필요한 인터넷, CCTV, POS부터<br />맞춤형 창업 솔루션까지 가장 투명하게 안내해 드려요.</p>
-    <a href="#consult" class="btn" onclick="alert('상담 신청 기능은 4단계에서 연결할 예정입니다!')">무료 상담 신청하기</a>
-  </main>
-</body>
-</html>
+    .option-btn:hover { background: #f9fafb; }
+    .option-btn.selected {
+      border-color: #3182f6;
+      background: #e8f3ff;
+      color: #1b64da;
+    }
+    .check-mark {
+      font-size: 16px;
+      opacity: 0;
+    }
+    .option-btn.selected .check-mark { opacity: 1; }
+
+    /* 4단계 입력 폼 */
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4e5968;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 15px 16px;
+      border: 1.5px solid #e5e8eb;
+      border-radius: 14px;
+      font-size: 16px;
+      color: #191f28;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: #3182f6; }
+    .agree-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: #f9fafb;
+      border-radius: 14px;
+      margin: 8px 0 24px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333d4b;
+    }
+    .agree-box input {
+      width: 18px;
+      height: 18px;
+      accent-color: #3182f6;
+      cursor: pointer;
+    }
+
+    /* 하단 메인 버튼 */
+    .primary-btn {
+      width: 100%;
+      padding: 17px;
+      border: none;
+      border-radius: 16px;
+      background: #3182f6;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: auto;
+      transition: background 0.15s;
+    }
+    .primary-btn:hover { background: #1b64da; }
+    .primary-btn:disabled {
+      background: #d1d6db;
+      cursor: not-allowed;
+    }
+
+    /* 완료 화면 */
+    .done-wrap {
+      text-align: center;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+    .done-circle {
