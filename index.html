@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -246,3 +246,237 @@
       padding: 12px 0;
     }
     .done-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #e8f3ff;
+      color: #3182f6;
+      font-size: 32px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .summary-box {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      font-size: 14px;
+      color: #4e5968;
+      line-height: 1.7;
+      margin: 24px 0;
+    }
+    .summary-box strong { color: #191f28; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top-bar">
+      <button id="backBtn" class="back-btn" onclick="goBack()">←</button>
+      <span class="brand">홈앤샵</span>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- 1단계: 우리집 vs 우리가게 -->
+    <section class="step active" id="step1">
+      <h1>어디에 설치하실<br />예정이신가요?</h1>
+      <p class="sub">공간에 딱 맞는 최대 혜택을 찾아드릴게요.</p>
+      <div class="space-grid">
+        <button class="space-card" onclick="selectSpace('우리집')">
+          <span class="space-icon">🏠</span>
+          <div>
+            <div class="space-title">우리집</div>
+            <div class="space-desc">인터넷 · TV · 홈 CCTV · 가족 결합</div>
+          </div>
+        </button>
+        <button class="space-card" onclick="selectSpace('우리가게')">
+          <span class="space-icon">🏪</span>
+          <div>
+            <div class="space-title">우리가게</div>
+            <div class="space-desc">매장 인터넷 · CCTV · POS · 창업 패키지</div>
+          </div>
+        </button>
+      </div>
+      <button class="both-link" onclick="selectSpace('집과 가게 둘 다')">집과 가게 둘 다 필요해요 →</button>
+    </section>
+
+    <!-- 2단계: 필요한 항목 -->
+    <section class="step" id="step2">
+      <h1>어떤 항목이<br />필요하신가요?</h1>
+      <p class="sub">여러 개를 동시에 선택할 수 있어요.</p>
+      <div class="option-list" id="itemOptions"></div>
+      <button class="primary-btn" id="step2Next" onclick="goStep(3)" disabled>다음</button>
+    </section>
+
+    <!-- 3단계: 현재 상황 -->
+    <section class="step" id="step3">
+      <h1>현재 어떤<br />상황이신가요?</h1>
+      <p class="sub">상황에 맞춰 가장 빠른 일정을 잡아드릴게요.</p>
+      <div class="option-list" id="statusOptions"></div>
+    </section>
+
+    <!-- 4단계: 연락처 입력 -->
+    <section class="step" id="step4">
+      <h1>무료 혜택 안내를<br />받으실 연락처를 적어주세요</h1>
+      <p class="sub">담당 매니저가 가장 유리한 조건을 정리해 드릴게요.</p>
+      <div class="field">
+        <label for="userName">성함 (또는 매장명)</label>
+        <input type="text" id="userName" placeholder="예: 홍길동 / 홈앤샵 카페" oninput="validateForm()" />
+      </div>
+      <div class="field">
+        <label for="userPhone">휴대폰 번호</label>
+        <input type="tel" id="userPhone" placeholder="010-0000-0000" maxlength="13" oninput="formatPhone(this); validateForm();" />
+      </div>
+      <label class="agree-box">
+        <input type="checkbox" id="agreeCheck" onchange="validateForm()" />
+        <span>[필수] 혜택 안내를 위한 개인정보 수집 및 이용 동의</span>
+      </label>
+      <button class="primary-btn" id="submitBtn" onclick="submitForm()" disabled>무료 혜택 안내 신청하기</button>
+    </section>
+
+    <!-- 완료 화면 -->
+    <section class="step" id="stepDone">
+      <div class="done-wrap">
+        <div class="done-circle">✓</div>
+        <h1>무료 안내 신청<br />완료 되었습니다.</h1>
+        <p class="sub" style="margin-top: 10px;">담당 매니저가 신속하게 연락드릴 예정이니<br />기다려 주세요 :)</p>
+        <div class="summary-box" id="summaryBox"></div>
+        <button class="primary-btn" onclick="resetAll()">처음으로 돌아가기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      step: 1,
+      space: '',
+      items: [],
+      status: '',
+      name: '',
+      phone: ''
+    };
+
+    const itemsBySpace = {
+      '우리집': ['인터넷', 'TV', '홈 CCTV', '가족 휴대폰 결합', '잘 모르겠어요, 추천해 주세요'],
+      '우리가게': ['매장 인터넷', 'CCTV', 'POS · 키오스크', '카드단말기', '창업 패키지 한 번에'],
+      '집과 가게 둘 다': ['가정용 인터넷 · TV', '매장 인터넷 · CCTV', 'POS · 카드단말기', '전체 맞춤 추천 받기']
+    };
+
+    const statusBySpace = {
+      '우리집': ['이사 · 입주 예정이에요', '기존 통신사를 바꾸고 싶어요', '당장 설치가 필요해요'],
+      '우리가게': ['오픈(창업) 준비 중이에요', '운영 중 교체 · 추가가 필요해요', '일단 혜택·견적 비교만 해볼게요'],
+      '집과 가게 둘 다': ['창업 · 이사 준비 중이에요', '기존 서비스 교체 · 추가가 필요해요', '일단 혜택·견적 비교만 해볼게요']
+    };
+
+    function goStep(n) {
+      state.step = n;
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      const target = n === 5 ? document.getElementById('stepDone') : document.getElementById('step' + n);
+      target.classList.add('active');
+
+      const backBtn = document.getElementById('backBtn');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressBar = document.getElementById('progressBar');
+
+      if (n === 5) {
+        backBtn.classList.remove('show');
+        progressWrap.style.display = 'none';
+      } else {
+        backBtn.classList.toggle('show', n > 1);
+        progressWrap.style.display = 'block';
+        progressBar.style.width = (n * 25) + '%';
+      }
+    }
+
+    function goBack() {
+      if (state.step > 1) goStep(state.step - 1);
+    }
+
+    function selectSpace(space) {
+      state.space = space;
+      state.items = [];
+      state.status = '';
+      renderItems();
+      renderStatus();
+      goStep(2);
+    }
+
+    function renderItems() {
+      const wrap = document.getElementById('itemOptions');
+      wrap.innerHTML = '';
+      itemsBySpace[state.space].forEach(label => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${label}</span><span class="check-mark">✓</span>`;
+        btn.onclick = () => {
+          btn.classList.toggle('selected');
+          if (state.items.includes(label)) {
+            state.items = state.items.filter(i => i !== label);
+          } else {
+            state.items.push(label);
+          }
+          document.getElementById('step2Next').disabled = state.items.length === 0;
+        };
+        wrap.appendChild(btn);
+      });
+      document.getElementById('step2Next').disabled = true;
+    }
+
+    function renderStatus() {
+      const wrap = document.getElementById('statusOptions');
+      wrap.innerHTML = '';
+      statusBySpace[state.space].forEach(label => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${label}</span><span class="check-mark">→</span>`;
+        btn.onclick = () => {
+          state.status = label;
+          goStep(4);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function formatPhone(input) {
+      const num = input.value.replace(/[^0-9]/g, '');
+      if (num.length <= 3) input.value = num;
+      else if (num.length <= 7) input.value = num.slice(0, 3) + '-' + num.slice(3);
+      else input.value = num.slice(0, 3) + '-' + num.slice(3, 7) + '-' + num.slice(7, 11);
+    }
+
+    function validateForm() {
+      const name = document.getElementById('userName').value.trim();
+      const phone = document.getElementById('userPhone').value.replace(/[^0-9]/g, '');
+      const agreed = document.getElementById('agreeCheck').checked;
+      document.getElementById('submitBtn').disabled = !(name.length >= 1 && phone.length >= 10 && agreed);
+    }
+
+    function submitForm() {
+      state.name = document.getElementById('userName').value.trim();
+      state.phone = document.getElementById('userPhone').value.trim();
+
+      document.getElementById('summaryBox').innerHTML = `
+        <strong>신청 내역 요약</strong><br />
+        • 공간: ${state.space}<br />
+        • 항목: ${state.items.join(', ')}<br />
+        • 상황: ${state.status}<br />
+        • 성함/매장명: ${state.name}<br />
+        • 연락처: ${state.phone}
+      `;
+      goStep(5);
+    }
+
+    function resetAll() {
+      document.getElementById('userName').value = '';
+      document.getElementById('userPhone').value = '';
+      document.getElementById('agreeCheck').checked = false;
+      validateForm();
+      goStep(1);
+    }
+  </script>
+</body>
+</html>
